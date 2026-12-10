@@ -18,6 +18,7 @@
 #include <cassert>  //assert
 #include <iostream> //ostream
 #include <functional> //less
+#include <algorithm>
 
 // You may add aditional libraries here if needed. You may use any
 // part of the STL except for containers.
@@ -355,7 +356,7 @@ private:
     if (node == nullptr){
       return 0;
     }
-    return 1 + max(height_impl(node->right), height_impl(node->left));
+    return 1 + std::max(height_impl(node->right), height_impl(node->left));
   }
 
   // EFFECTS: Creates and returns a pointer to the root of a new node structure
@@ -399,7 +400,7 @@ private:
     }
     if (less(node->datum, query)){
       return find_impl(node->right, query, less);
-    } elif (less(query, node->datum)){
+    } else if (less(query, node->datum)){
       return (find_impl(node->left, query, less));
     }
     return node;
@@ -426,7 +427,7 @@ private:
     }
     if (less(node->datum, item)){
       node->right = insert_impl(node->right, item, less);
-    } elif (less(item, node->datum)){
+    } else if (less(item, node->datum)){
       node->left = insert_impl(node->left, item, less);
     }
     return node;
@@ -475,7 +476,7 @@ private:
     if (node->left && !less(max_element_impl(node->left)->datum, node->datum)){
       return false;
     }
-    if (node->right && !less(min_element_impl(node->right)->datum, node->datum)){
+    if (node->right && !less(node->datum, min_element_impl(node->right)->datum)){
       return false;
     }
     return check_sorting_invariant_impl(node->left, less)
