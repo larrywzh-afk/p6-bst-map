@@ -333,7 +333,7 @@ private:
   // NOTE:    This function must run in constant time.
   //          No iteration or recursion is allowed.
   static bool empty_impl(const Node *node) {
-    assert(false);
+    return (node == nullptr);
   }
 
   // EFFECTS: Returns the size of the tree rooted at 'node', which is the
@@ -341,7 +341,10 @@ private:
   //          tree is 0.
   // NOTE:    This function must be tree recursive.
   static int size_impl(const Node *node) {
-    assert(false);
+    if (node == nullptr){
+      return 0;
+    }
+    return 1 + size_impl(node->left) + size_impl(node->right);
   }
 
   // EFFECTS: Returns the height of the tree rooted at 'node', which is the
@@ -349,7 +352,10 @@ private:
   //          The height of an empty tree is 0.
   // NOTE:    This function must be tree recursive.
   static int height_impl(const Node *node) {
-    assert(false);
+    if (node == nullptr){
+      return 0;
+    }
+    return 1 + max(height_impl(node->right), height_impl(node->left));
   }
 
   // EFFECTS: Creates and returns a pointer to the root of a new node structure
@@ -357,13 +363,22 @@ private:
   //          tree rooted at 'node'.
   // NOTE:    This function must be tree recursive.
   static Node *copy_nodes_impl(Node *node) {
-    assert(false);
+    if (node == nullptr){
+      return nullptr;
+    }
+    return new Node(node->datum, copy_nodes_impl(node->left),
+     copy_nodes_impl(node->right));
   }
 
   // EFFECTS: Frees the memory for all nodes used in the tree rooted at 'node'.
   // NOTE:    This function must be tree recursive.
   static void destroy_nodes_impl(Node *node) {
-    assert(false);
+    if (node == nullptr){
+      return;
+    }
+    destroy_nodes_impl(node->left);
+    destroy_nodes_impl(node->right);
+    delete node;
   }
 
   // EFFECTS : Searches the tree rooted at 'node' for an element equivalent
@@ -379,7 +394,15 @@ private:
   //       Two elements A and B are equivalent if and only if A is
   //       not less than B and B is not less than A.
   static Node * find_impl(Node *node, const T &query, Compare less) {
-    assert(false);
+    if (node == nullptr){
+      return nullptr; //not found case as well
+    }
+    if (less(node->datum, query)){
+      return find_impl(node->right, query, less);
+    } elif (less(query, node->datum)){
+      return (find_impl(node->left, query, less));
+    }
+    return node;
   }
 
   // REQUIRES: item is not already contained in the tree rooted at 'node'
@@ -398,7 +421,15 @@ private:
   //       template, NOT according to the < operator. Use the "less"
   //       parameter to compare elements.
   static Node * insert_impl(Node *node, const T &item, Compare less) {
-    assert(false);
+    if (node == nullptr){
+      return new Node(item, nullptr, nullptr);
+    }
+    if (less(node->datum, item)){
+      node->right = insert_impl(node->right, item, less);
+    } elif (less(item, node->datum)){
+      node->left = insert_impl(node->left, item, less);
+    }
+    return node;
   }
 
   // EFFECTS : Returns a pointer to the Node containing the minimum element
@@ -409,7 +440,13 @@ private:
   // HINT: You don't need to compare any elements! Think about the
   //       structure, and where the smallest element lives.
   static Node * min_element_impl(Node *node) {
-    assert(false);
+    if (node == nullptr){
+      return nullptr;
+    }
+    if (node->left == nullptr){
+      return node;
+    }
+    return min_element_impl(node->left);
   }
 
   // EFFECTS : Returns a pointer to the Node containing the maximum element
@@ -418,7 +455,13 @@ private:
   // HINT: You don't need to compare any elements! Think about the
   //       structure, and where the largest element lives.
   static Node * max_element_impl(Node *node) {
-    assert(false);
+    if (node == nullptr){
+      return nullptr;
+    }
+    if (node->right == nullptr){
+      return node;
+    }
+    return max_element_impl(node->right);
   }
 
 
@@ -426,7 +469,17 @@ private:
   //          rooted at 'node'.
   // NOTE:    This function must be tree recursive.
   static bool check_sorting_invariant_impl(const Node *node, Compare less) {
-    assert(false);
+    if (node == nullptr){
+      return true;
+    }
+    if (node->left && !less(max_element_impl(node->left)->datum, node->datum)){
+      return false;
+    }
+    if (node->right && !less(min_element_impl(node->right)->datum, node->datum)){
+      return false;
+    }
+    return check_sorting_invariant_impl(node->left, less)
+      && check_sorting_invariant_impl(node->right, less);
   }
 
   // EFFECTS : Traverses the tree rooted at 'node' using an in-order traversal,
@@ -438,7 +491,12 @@ private:
   //       See https://en.wikipedia.org/wiki/Tree_traversal#In-order
   //       for the definition of a in-order traversal.
   static void traverse_inorder_impl(const Node *node, std::ostream &os) {
-    assert(false);
+    if (node == nullptr){
+      return;
+    }
+    traverse_inorder_impl(node->left, os);
+    os << node->datum << " ";
+    traverse_inorder_impl(node->right, os);
   }
 
   // EFFECTS : Traverses the tree rooted at 'node' using a pre-order traversal,
@@ -450,7 +508,12 @@ private:
   //       See https://en.wikipedia.org/wiki/Tree_traversal#Pre-order
   //       for the definition of a pre-order traversal.
   static void traverse_preorder_impl(const Node *node, std::ostream &os) {
-    assert(false);
+    if (node == nullptr){
+      return;
+    }
+    os << node->datum << " ";
+    traverse_preorder_impl(node->left, os);
+    traverse_preorder_impl(node->right, os);
   }
 
   // EFFECTS : Returns a pointer to the Node containing the smallest element
@@ -465,7 +528,14 @@ private:
   //       'less' parameter). Based on the result, you gain some information
   //       about where the element you're looking for could be.
   static Node * min_greater_than_impl(Node *node, const T &val, Compare less) {
-    assert(false);
+    if (node == nullptr){
+      return nullptr;
+    }
+    if (less(val, node->datum)){
+      Node *smaller = min_greater_than_impl(node->left, val, less);
+      return smaller ? smaller : node;
+    }
+    return min_greater_than_impl(node->right, val, less);
   }
 
 
